@@ -1,0 +1,59 @@
+name: Build iOS IPA
+
+# 推送 main 分支时自动编译；也可在 Actions 页面手动 Run workflow。
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: 编译无签名 IPA
+    runs-on: macos-26
+
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 选择 Xcode（取镜像内最新的 Xcode 26.x）
+        run: |
+          XCODE_APP=$(find /Applications -maxdepth 1 -type d -name "Xcode_26*.app" | sort -V | tail -1)
+          echo "选中 $XCODE_APP"
+          sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          xcodebuild -version
+
+      - name: 安装 XcodeGen
+        run: brew install xcodegen
+
+      - name: 下载单目深度模型（约 50 MB）
+        run: bash tools/fetch_model.sh
+
+      - name: 生成 Xcode 工程
+        run: xcodegen generate
+
+      - name: 无签名编译真机包
+        run: |
+          xcodebuild \
+            -project OutOfBody.xcodeproj \
+            -scheme OutOfBody \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            ONLY_ACTIVE_ARCH=NO \
+            build
+
+      - name: 打包无签名 IPA
+        run: |
+          mkdir Payload
+          cp -r build/Build/Products/Release-iphoneos/OutOfBody.app Payload/
+          zip -r OutOfBody-unsigned.ipa Payload
+
+      - name: 上传 IPA 产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: OutOfBody-unsigned
+          path: OutOfBody-unsigned.ipa
+          retention-days: 30
