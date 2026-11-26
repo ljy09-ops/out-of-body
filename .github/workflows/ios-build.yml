@@ -9,15 +9,18 @@ on:
 jobs:
   build:
     name: 编译无签名 IPA
-    runs-on: macos-26
+    runs-on: xcode-27
 
     steps:
       - name: 拉取代码
         uses: actions/checkout@v4
 
-      - name: 选择 Xcode（取镜像内最新的 Xcode 26.x）
+      - name: 选择 Xcode（优先 Xcode 27，代码用到 iOS 27.1 的铰链 API）
         run: |
-          XCODE_APP=$(find /Applications -maxdepth 1 -type d -name "Xcode_26*.app" | sort -V | tail -1)
+          XCODE_APP=$(find /Applications -maxdepth 1 -type d -name "Xcode_27*.app" | sort -V | tail -1)
+          if [ -z "$XCODE_APP" ]; then
+            XCODE_APP=$(find /Applications -maxdepth 1 -type d -name "Xcode_26*.app" | sort -V | tail -1)
+          fi
           echo "选中 $XCODE_APP"
           sudo xcode-select -s "$XCODE_APP/Contents/Developer"
           xcodebuild -version
