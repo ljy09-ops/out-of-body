@@ -1,0 +1,7 @@
+// 本地配置（不进 git）。已预填，真机安装前一般只需在 Xcode 或签名工具里选 Apple ID。
+// 包 ID：免费 Apple ID 也能签，保持全局唯一即可；如提示冲突就改成你自己的（例如 com.你的名字.outofbody）。
+PRODUCT_BUNDLE_IDENTIFIER = com.example.outofbody
+// 签名团队留空：签名工具会用你的 Apple ID 自动处理。
+DEVELOPMENT_TEAM =
+// 没有 RTX 4090 生成服务器就留空，App 自动使用手机端本地 splat 渲染，功能照常可用。
+PREDICT_HOSTS =
